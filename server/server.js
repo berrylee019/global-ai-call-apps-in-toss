@@ -5,6 +5,7 @@ import twilio from 'twilio';
 import { WebSocketServer, WebSocket } from 'ws';
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const wss = new WebSocketServer({ noServer: true });
 
@@ -112,6 +113,47 @@ app.get('/', (req, res) => {
 // ==========================================
 // 2. 예약 요청 접수 및 Twilio 전화 발신 (POST)
 // ==========================================
+
+// --- Twilio 요금 폭탄 방지: 발신 횟수 제한 ---
+const ipCallHistory = new Map();
+const globalCallHistory = [];
+const IP_WINDOW_MS = 10 * 60 * 1000;      // 10분
+const IP_MAX_CALLS = 3;                   // IP당 10분 최대 3회
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000;  // 1시간
+const GLOBAL_MAX_CALLS = 30;              // 전체 1시간 최대 30회
+
+function callRateLimiter(req, res, next) {
+  const now = Date.now();
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+
+  // 전체 상한 체크
+  while (globalCallHistory.length > 0 && now - globalCallHistory[0] > GLOBAL_WINDOW_MS) {
+    globalCallHistory.shift();
+  }
+  if (globalCallHistory.length >= GLOBAL_MAX_CALLS) {
+    return res.status(429).json({
+      error: '현재 예약 통화 요청이 많아 잠시 후 다시 시도해 주세요.',
+    });
+  }
+
+  // IP별 상한 체크
+  const history = (ipCallHistory.get(ip) || []).filter((ts) => now - ts <= IP_WINDOW_MS);
+  if (history.length >= IP_MAX_CALLS) {
+    return res.status(429).json({
+      error: '단시간에 너무 많은 통화를 요청했습니다. 10분 후 다시 시도해 주세요.',
+    });
+  }
+
+  history.push(now);
+  ipCallHistory.set(ip, history);
+  globalCallHistory.push(now);
+  next();
+}
+app.use('/api/v1/calls/reservation', (req, res, next) => {
+  if (req.method === 'POST') return callRateLimiter(req, res, next);
+  next();
+});
+
 app.post('/api/v1/calls/reservation', async (req, res) => {
   const { target, reservation } = req.body || {};
 
@@ -184,6 +226,7 @@ app.post('/api/v1/calls/reservation', async (req, res) => {
       url: `${PUBLIC_SERVER_URL}/twiml/${jobId}`,
       statusCallback: `${PUBLIC_SERVER_URL}/twilio-status/${jobId}`,
       statusCallbackEvent: ['ringing', 'answered', 'completed'],
+      timeLimit: 180,
     });
 
     console.log(`[TWILIO] 발신 시작: jobId=${jobId}, callSid=${call.sid}`);
