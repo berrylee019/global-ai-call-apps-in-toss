@@ -329,6 +329,18 @@ function handleMediaStream(twilioWs, jobId) {
 
   const langMap = { JP: '일본어', US: '영어', KR: '한국어' };
   const targetLang = langMap[job.target.country] || '영어';
+  const normalizedPhone = (job.target.phoneNumber || '').replace(/[^+\d]/g, '');
+  const isJapan = job.target.country === 'JP' || normalizedPhone.startsWith('+81');
+  const jpGuide = isJapan
+    ? `
+
+[일본 식당 예약 전용 지침]
+- 반드시 정중하고 자연스러운 일본어 경어(丁寧語・敬語)로만 대화하세요.
+- 첫 인사는 "お忙しいところ恐れ入ります。予約のお願いでお電話いたしました。"처럼 간결하고 예의 바르게 시작하세요.
+- 매장 직원이 일본 내 연락처를 물으면 "韓国からの旅行客のため日本の電話番号がございません。お名前での登録をお願いできますでしょうか？"라고 정중히 안내하세요.
+- 코스/단품이나 알레르기 여부를 물으면 요청사항을 기준으로 답하고, 별도 기재가 없으면 "席のみの予約で、アレルギーは特にありません。"으로 응대하세요.
+- 예약 확정 시 complete_reservation의 staffMessageLocal은 현장 직원에게 보여줄 일본어 확인 문구로, staffNotesKo는 한국어 요약으로 정확히 기록하세요.`
+    : '';
 
   const geminiUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${GEMINI_API_KEY}`;
   const geminiWs = new WebSocket(geminiUrl);
@@ -346,7 +358,7 @@ function handleMediaStream(twilioWs, jobId) {
 - 요청사항: ${job.reservation.notes || '없음'}
 
 상대방이 전화를 받으면 인사와 함께 위 정보로 예약을 요청하세요.
-상대방이 예약 가능 또는 확정 의사를 밝히면, 작별 인사를 하기 전에 반드시 최우선으로 complete_reservation 함수(outcome: "CONFIRMED")를 즉시 호출하세요. 함수 호출 응답을 받은 뒤에 정중하게 감사 인사를 하고 통화를 마무리하세요.`;
+상대방이 예약 가능 또는 확정 의사를 밝히면, 작별 인사를 하기 전에 반드시 최우선으로 complete_reservation 함수(outcome: "CONFIRMED")를 즉시 호출하세요. 함수 호출 응답을 받은 뒤에 정중하게 감사 인사를 하고 통화를 마무리하세요.${jpGuide}`;
 
     const setupMsg = {
       setup: {
