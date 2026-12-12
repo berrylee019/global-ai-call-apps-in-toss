@@ -254,28 +254,39 @@ export default function App() {
 
       {/* 탭 네비게이션 */}
       {!activeJobId && (
-        <nav style={styles.tabBar}>
-          <button
-            type="button"
-            onClick={() => handleTabChange('new')}
-            style={{
-              ...styles.tabBtn,
-              ...(activeTab === 'new' ? styles.tabBtnActive : {}),
-            }}
-          >
-            예약 요청
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTabChange('history')}
-            style={{
-              ...styles.tabBtn,
-              ...(activeTab === 'history' ? styles.tabBtnActive : {}),
-            }}
-          >
-            예약 내역 ({history.length})
-          </button>
-        </nav>
+        <>
+          <nav style={styles.tabBar}>
+            <button
+              type="button"
+              onClick={() => handleTabChange('new')}
+              style={{
+                ...styles.tabBtn,
+                ...(activeTab === 'new' ? styles.tabBtnActive : {}),
+              }}
+            >
+              예약 요청
+            </button>
+            {/* 예약 내역 탭은 누르는 즉시 전면 광고가 나올 수 있어요. 버튼 안에 미리 알려 줘요. */}
+            <button
+              type="button"
+              onClick={() => handleTabChange('history')}
+              style={{
+                ...styles.tabBtn,
+                ...(activeTab === 'history' ? styles.tabBtnActive : {}),
+              }}
+            >
+              <span>예약 내역 ({history.length})</span>
+              <span style={styles.tabAdHint}>광고 후 확인</span>
+            </button>
+          </nav>
+          {/* 광고 사전 안내: 전면 광고가 나오는 지점을 누르기 전에 알 수 있도록 탭 바로 아래에 안내해요. */}
+          {activeTab === 'new' && (
+            <div style={styles.adNotice}>
+              <span style={styles.adNoticeBadge}>광고 안내</span>
+              <span>‘예약 내역’을 누르면 짧은 광고가 먼저 표시된 뒤 내역이 보여요.</span>
+            </div>
+          )}
+        </>
       )}
 
       {/* 메인 콘텐츠 */}
@@ -447,6 +458,13 @@ export default function App() {
 
             {/* 하단 고정 CTA */}
             <div style={styles.bottomBar}>
+              {/* 요청 접수 직후 전면 광고가 나올 수 있음을 버튼 바로 위에서 미리 알려요. */}
+              {!isSubmitting && (
+                <p style={styles.ctaAdNotice}>
+                  <span style={styles.adNoticeBadge}>광고 안내</span>
+                  <span>예약 요청을 보내면 짧은 광고가 표시될 수 있어요.</span>
+                </p>
+              )}
               <button type="submit" disabled={isSubmitting} style={styles.primaryBtn}>
                 {isSubmitting ? '전화 연결 요청 중...' : 'AI 전화 예약 요청하기'}
               </button>
@@ -529,7 +547,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   tabBtn: {
     flex: 1,
-    padding: '12px 0',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '3px',
+    padding: '10px 0',
     border: 'none',
     backgroundColor: 'transparent',
     fontSize: '15px',
@@ -542,9 +565,55 @@ const styles: Record<string, React.CSSProperties> = {
     color: '#191F28',
     borderBottomColor: '#191F28',
   },
+  // 탭 버튼 안의 작은 광고 안내 배지 (예: 광고 후 확인)
+  tabAdHint: {
+    display: 'inline-block',
+    padding: '1px 7px',
+    borderRadius: '999px',
+    backgroundColor: '#E8F3FF',
+    color: '#1B64DA',
+    fontSize: '10px',
+    fontWeight: 700,
+    lineHeight: 1.4,
+  },
+  // 전면 광고가 나오는 지점 위에 두는 사전 안내 줄
+  adNotice: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '8px',
+    padding: '8px 20px',
+    backgroundColor: '#F9FAFB',
+    borderBottom: '1px solid #E5E8EB',
+    fontSize: '12px',
+    lineHeight: 1.4,
+    color: '#4E5968',
+  },
+  adNoticeBadge: {
+    flexShrink: 0,
+    display: 'inline-block',
+    padding: '2px 7px',
+    borderRadius: '999px',
+    backgroundColor: '#E8F3FF',
+    color: '#1B64DA',
+    fontSize: '11px',
+    fontWeight: 700,
+    lineHeight: 1.4,
+  },
+  // 고정 CTA 버튼 바로 위 광고 안내
+  ctaAdNotice: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '8px',
+    margin: '0 0 8px',
+    fontSize: '12px',
+    lineHeight: 1.4,
+    color: '#4E5968',
+  },
   main: {
     flex: 1,
-    padding: '16px 16px calc(112px + env(safe-area-inset-bottom))',
+    padding: '16px 16px calc(140px + env(safe-area-inset-bottom))',
   },
   stack: {
     display: 'flex',
