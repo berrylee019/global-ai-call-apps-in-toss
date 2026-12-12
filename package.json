@@ -9,7 +9,7 @@
     "vite:build": "tsc -b && vite build"
   },
   "dependencies": {
-    "@apps-in-toss/web-framework": "^3.12.1",
+    "@apps-in-toss/web-framework": "^3.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
