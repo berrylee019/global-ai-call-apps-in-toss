@@ -283,7 +283,7 @@ export default function App() {
           {activeTab === 'new' && (
             <div style={styles.adNotice}>
               <span style={styles.adNoticeBadge}>광고 안내</span>
-              <span>‘예약 내역’을 누르면 짧은 광고가 먼저 표시된 뒤 내역이 보여요.</span>
+              <span>‘예약 내역’을 누르면 짧은 광고가 표시될 수 있어요. 광고가 끝나면 내역이 보여요.</span>
             </div>
           )}
         </>
