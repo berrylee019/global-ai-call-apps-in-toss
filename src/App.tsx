@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VoucherCard, type ReservationVoucher } from './components/VoucherCard';
+import { AdBanner } from './components/AdBanner';
+import { useFullScreenAd } from './ads/useFullScreenAd';
+import { AD_GROUP_IDS } from './config/ads';
 
 type TabKey = 'new' | 'history';
 type CountryCode = 'JP' | 'US' | 'EU' | 'KR';
@@ -88,6 +91,9 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const pollTimerRef = useRef<number | null>(null);
+
+  // 전면형 광고: 예약 요청 완료·내역 전환 같은 자연스러운 지점에서만, 쿨다운(3분)과 중복 방지를 두고 노출해요.
+  const { show: showInterstitialAd } = useFullScreenAd({ adGroupId: AD_GROUP_IDS.interstitial });
 
   // iOS Safari / 모바일 웹뷰 핀치 줌 완전 차단
   useEffect(() => {
@@ -205,11 +211,20 @@ export default function App() {
       setActiveJob(initialJob);
       setHistory(saveHistoryItem(initialJob));
       setActiveJobId(created.jobId);
+      // 예약 요청은 이미 접수됐어요. 광고는 기다리지 않는 fire-and-forget이고, 실패해도 상태 조회는 그대로 진행돼요.
+      showInterstitialAd();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : '예약 요청 중 오류가 발생했습니다.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleTabChange = (next: TabKey) => {
+    if (next === activeTab) return;
+    setActiveTab(next);
+    // 내역으로 넘어갈 때만 전면 광고를 시도해요. (쿨다운 안에서는 자동으로 건너뜀)
+    if (next === 'history') showInterstitialAd();
   };
 
   const renderStatusLabel = (status?: CallStatus) => {
@@ -242,7 +257,7 @@ export default function App() {
         <nav style={styles.tabBar}>
           <button
             type="button"
-            onClick={() => setActiveTab('new')}
+            onClick={() => handleTabChange('new')}
             style={{
               ...styles.tabBtn,
               ...(activeTab === 'new' ? styles.tabBtnActive : {}),
@@ -252,7 +267,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('history')}
+            onClick={() => handleTabChange('history')}
             style={{
               ...styles.tabBtn,
               ...(activeTab === 'history' ? styles.tabBtnActive : {}),
@@ -468,6 +483,9 @@ export default function App() {
             )}
           </section>
         )}
+
+        {/* 배너 광고: 콘텐츠 맨 아래, 고정 CTA와 간격을 두고 배치 */}
+        <AdBanner />
       </main>
     </div>
   );
@@ -526,7 +544,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   main: {
     flex: 1,
-    padding: '16px 16px calc(96px + env(safe-area-inset-bottom))',
+    padding: '16px 16px calc(112px + env(safe-area-inset-bottom))',
   },
   stack: {
     display: 'flex',
