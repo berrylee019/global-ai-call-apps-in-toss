@@ -44,12 +44,12 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 ### 광고 그룹 ID 바꾸는 방법 (한 곳만 고치면 돼요)
 광고 그룹 ID는 `src/config/ads.ts` 한 파일에서만 관리해요.
 
-| 구분 | 환경변수 | 기본값(앱인토스 공식 테스트 ID) |
+| 구분 | 환경변수 | 기본값(실제 운영 광고 그룹 ID) |
 | --- | --- | --- |
-| 배너(리스트형) | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait-ad-test-banner-id` |
-| 전면형 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait-ad-test-interstitial-id` |
+| 배너(리스트형) | `VITE_TOSS_BANNER_AD_GROUP_ID` | `ait.v2.live.0d692b707ea94651` |
+| 전면형 | `VITE_TOSS_INTERSTITIAL_AD_GROUP_ID` | `ait.v2.live.6f59927088044286` |
 
-콘솔에서 실제 ID를 발급받으면 ① `.env.local`에 위 환경변수를 넣고 다시 빌드하거나, ② `src/config/ads.ts`의 기본값 문자열만 실제 ID로 바꾸면 돼요. **실제 ID로는 테스트하지 마세요**(광고 운영 정책 위반으로 제재될 수 있어요).
+콘솔에서 발급받은 실제 ID를 `src/config/ads.ts`의 기본값으로 넣어 두었어요. 다른 ID로 바꿔야 하면 ① `.env.local`에 위 환경변수를 넣고 다시 빌드하거나, ② `src/config/ads.ts`의 기본값 문자열만 바꾸면 돼요. **실제 ID로는 테스트하지 마세요**(광고 운영 정책 위반으로 제재될 수 있어요).
 
 ### 안정성 처리
 - 모든 광고 호출 전에 `isSupported()`로 지원 여부를 먼저 확인해요. 미지원 환경(일반 브라우저·낮은 토스 앱 버전)에서는 조용히 건너뛰어요.
