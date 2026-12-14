@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "granite dev",
     "build": "vite build && ait build",
-    "vite:build": "tsc -b && vite build"
+    "vite:build": "tsc -b && vite build",
+    "test": "vitest run"
   },
   "dependencies": {
     "@apps-in-toss/web-framework": "^3.13.0",
@@ -20,6 +21,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

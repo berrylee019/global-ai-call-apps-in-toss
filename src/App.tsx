@@ -3,6 +3,7 @@ import { VoucherCard, type ReservationVoucher } from './components/VoucherCard';
 import { AdBanner } from './components/AdBanner';
 import { useFullScreenAd } from './ads/useFullScreenAd';
 import { AD_GROUP_IDS } from './config/ads';
+import { scheduleReviewOnce, trackEvent } from './analytics/tossGrowth';
 
 type TabKey = 'new' | 'history';
 type CountryCode = 'JP' | 'US' | 'EU' | 'KR';
@@ -211,6 +212,10 @@ export default function App() {
       setActiveJob(initialJob);
       setHistory(saveHistoryItem(initialJob));
       setActiveJobId(created.jobId);
+      // 핵심 지표: 예약 요청이 접수된 것만 남겨요. (업체명·전화번호·예약자 이름은 보내지 않아요)
+      trackEvent('call_request_submitted', { category: country });
+      // 리뷰 요청은 전면 광고가 뜨는 이 순간을 피해 잠깐 뒤에, 세션에 한 번만 시도해요.
+      scheduleReviewOnce('call_request_submitted');
       // 예약 요청은 이미 접수됐어요. 광고는 기다리지 않는 fire-and-forget이고, 실패해도 상태 조회는 그대로 진행돼요.
       showInterstitialAd();
     } catch (err) {
