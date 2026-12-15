@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { VoucherCard, type ReservationVoucher } from './components/VoucherCard';
 import { AdBanner } from './components/AdBanner';
+import { HomeScreenShareCard } from './components/HomeScreenShareCard';
 import { useFullScreenAd } from './ads/useFullScreenAd';
 import { AD_GROUP_IDS } from './config/ads';
 import { scheduleReviewOnce, trackEvent } from './analytics/tossGrowth';
@@ -506,6 +507,9 @@ export default function App() {
             )}
           </section>
         )}
+
+        {/* 홈 화면 추가·공유 안내: 화면 맨 아래, 배너 위에 둡니다. (진입 직후 자동 팝업 아님) */}
+        <HomeScreenShareCard />
 
         {/* 배너 광고: 콘텐츠 맨 아래, 고정 CTA와 간격을 두고 배치 */}
         <AdBanner />
