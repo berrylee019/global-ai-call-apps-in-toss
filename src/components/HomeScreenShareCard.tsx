@@ -155,6 +155,9 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: 18,
     backgroundColor: '#FFFFFF',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+    // 화면이 짧은 기기에서 펼친 카드가 잘리지 않게 해요. (접힌 카드에서 펼칠 때만 의미가 있어요)
+    maxHeight: '52vh',
+    overflowY: 'auto',
   },
   title: {
     margin: 0,
